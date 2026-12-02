@@ -1587,7 +1587,9 @@ const destinationMessage =
 const destinationList =
   document.getElementById("destination-list");
 
+/* DESTINATION EDIT MODE */
 
+let editingDestinationId = null;
 /* LOAD CUSTOMERS INTO DESTINATION SELECT */
 
 async function loadDestinationCustomers() {
@@ -1725,7 +1727,40 @@ destinationStatus.textContent = "Status: " + (
 destinationCard.appendChild(destinationSlug);
 destinationCard.appendChild(destinationType);
 destinationCard.appendChild(destinationStatus);
+/* EDIT DESTINATION BUTTON */
 
+const editDestinationButton =
+  document.createElement("button");
+
+editDestinationButton.type = "button";
+editDestinationButton.className = "button";
+editDestinationButton.textContent = "Edit Destination";
+
+editDestinationButton.addEventListener("click", function() {
+
+  editingDestinationId = destination.id;
+
+  document.getElementById("destination-slug").value =
+    destination.slug || "";
+
+  document.getElementById("destination-type").value =
+    destination.destination_type || "business";
+
+  document.getElementById("destination-status").value =
+    destination.status || "active";
+
+  destinationFormContainer.hidden = false;
+
+  if (destinationMessage) {
+    destinationMessage.textContent =
+      "Editing destination: " + destination.slug;
+  }
+
+  document.getElementById("destination-slug").focus();
+
+});
+
+destinationCard.appendChild(editDestinationButton);
       destinationList.appendChild(
         destinationCard
       );
