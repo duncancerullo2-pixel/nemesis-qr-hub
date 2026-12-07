@@ -1782,8 +1782,6 @@ if (destinationForm) {
 }
 
 
-
-
 /* CANCEL DESTINATION FORM */
 
 if (
@@ -1795,20 +1793,30 @@ if (
     "click",
     function() {
 
-      destinationFormContainer.hidden =
-        true;
+      editingDestinationId = null;
+
+      destinationForm.reset();
+
+      document.getElementById(
+        "destination-type"
+      ).value = "business";
+
+      document.getElementById(
+        "destination-status"
+      ).value = "active";
+
+      destinationFormContainer.hidden = true;
 
       if (destinationMessage) {
-
-        destinationMessage.textContent =
-          "";
-
+        destinationMessage.textContent = "";
       }
 
     }
   );
 
 }
+
+
 /* DESTINATION EDIT MODE */
 let editingDestinationId = null;
 
