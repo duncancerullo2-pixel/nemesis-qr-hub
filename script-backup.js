@@ -1630,52 +1630,54 @@ if (destinationForm) {
           "destination-status"
         ).value;
 
-
-      if (
-        !customerId ||
-        !slug
-      ) {
+      if (!customerId || !slug) {
 
         if (destinationMessage) {
-
           destinationMessage.textContent =
             "Please select a customer and enter a destination slug.";
-
         }
 
         return;
-
       }
-
 
       if (destinationMessage) {
-
         destinationMessage.textContent =
-          "Saving destination...";
+          editingDestinationId
+            ? "Updating destination..."
+            : "Saving destination...";
+      }
+
+      const destinationData = {
+        customer_id: customerId,
+        slug: slug,
+        destination_type: destinationType,
+        status: status
+      };
+
+      let saveDestinationQuery;
+
+      if (editingDestinationId) {
+
+        saveDestinationQuery = supabase
+          .from("qr_destinations")
+          .update(destinationData)
+          .eq("id", editingDestinationId)
+          .eq("customer_id", customerId);
+
+      } else {
+
+        saveDestinationQuery = supabase
+          .from("qr_destinations")
+          .insert(destinationData);
 
       }
 
-
       const {
+        data: savedDestination,
         error
-      } = await supabase
-        .from("qr_destinations")
-        .insert({
-
-          customer_id:
-            customerId,
-
-          slug:
-            slug,
-
-          destination_type:
-            destinationType,
-
-          status:
-            status
-
-        });
-
+      } = await saveDestinationQuery
+        .select("id")
+        .maybeSingle();
 
       if (error) {
 
@@ -1685,36 +1687,49 @@ if (destinationForm) {
         );
 
         if (destinationMessage) {
-
           destinationMessage.textContent =
             "✗ Unable to save destination: " +
             error.message;
-
         }
 
         return;
-
       }
 
+      if (!savedDestination) {
 
-      if (destinationMessage) {
+        if (destinationMessage) {
+          destinationMessage.textContent =
+            "✗ Destination was not found or could not be updated.";
+        }
 
-        destinationMessage.textContent =
-          "✓ QR destination saved successfully.";
-
+        return;
       }
 
+      if (editingDestinationId) {
 
-      destinationForm.reset();
+        if (destinationMessage) {
+          destinationMessage.textContent =
+            "✓ QR destination updated successfully. You can continue editing.";
+        }
 
-      document.getElementById(
-        "destination-type"
-      ).value = "business";
+      } else {
 
-      document.getElementById(
-        "destination-status"
-      ).value = "active";
+        if (destinationMessage) {
+          destinationMessage.textContent =
+            "✓ QR destination added successfully.";
+        }
 
+        destinationForm.reset();
+
+        document.getElementById(
+          "destination-type"
+        ).value = "business";
+
+        document.getElementById(
+          "destination-status"
+        ).value = "active";
+
+      }
 
       await loadDestinations();
 
@@ -1722,6 +1737,8 @@ if (destinationForm) {
   );
 
 }
+
+
 
 
 /* CANCEL DESTINATION FORM */
