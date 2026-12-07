@@ -1766,7 +1766,8 @@ if (
   );
 
 }
-
+/* DESTINATION EDIT MODE */
+let editingDestinationId = null;
 
 /* LOAD DESTINATION CUSTOMERS */
 
