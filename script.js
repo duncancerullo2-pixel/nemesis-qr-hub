@@ -2459,6 +2459,7 @@ if (
 }
 
 
+
 /* SAVE QR CODE */
 
 if (qrCodeForm) {
@@ -2482,74 +2483,103 @@ if (qrCodeForm) {
           "qr-code-status"
         ).value;
 
-
       if (!destinationId) {
 
         if (qrCodeMessage) {
-
           qrCodeMessage.textContent =
             "Please select a QR destination.";
-
         }
 
         return;
-
       }
-
 
       if (qrCodeMessage) {
-
         qrCodeMessage.textContent =
-          "Saving QR code...";
-
+          "Checking existing QR code...";
       }
 
-
       const {
-        error
+        data: existingQrCode,
+        error: lookupError
       } = await supabase
         .from("qr_codes")
-        .insert({
+        .select("id")
+        .eq("destination_id", destinationId)
+        .maybeSingle();
 
-          destination_id:
-            destinationId,
-
-          qr_format:
-            qrFormat,
-
-          status:
-            status
-
-        });
-
-
-      if (error) {
+      if (lookupError) {
 
         console.error(
-          "QR code save failed:",
-          error
+          "QR code lookup failed:",
+          lookupError
         );
 
         if (qrCodeMessage) {
-
           qrCodeMessage.textContent =
-            "✗ Unable to save QR code: " +
-            error.message;
-
+            "Unable to check existing QR code: " +
+            lookupError.message;
         }
 
         return;
-
       }
 
+      let saveQrCodeQuery;
+
+      if (existingQrCode) {
+
+        saveQrCodeQuery = supabase
+          .from("qr_codes")
+          .update({
+            qr_format: qrFormat,
+            status: status
+          })
+          .eq("id", existingQrCode.id)
+          .eq("destination_id", destinationId);
+
+      } else {
+
+        saveQrCodeQuery = supabase
+          .from("qr_codes")
+          .insert({
+            destination_id: destinationId,
+            qr_format: qrFormat,
+            status: status
+          });
+
+      }
 
       if (qrCodeMessage) {
-
         qrCodeMessage.textContent =
-          "✓ QR code record saved successfully.";
-
+          existingQrCode
+            ? "Updating existing QR code..."
+            : "Creating new QR code...";
       }
 
+      const { error: saveError } =
+        await saveQrCodeQuery;
+
+      if (saveError) {
+
+        console.error(
+          "QR code save failed:",
+          saveError
+        );
+
+        if (qrCodeMessage) {
+          qrCodeMessage.textContent =
+            "Unable to save QR code: " +
+            saveError.message;
+        }
+
+        return;
+      }
+
+      if (qrCodeMessage) {
+        qrCodeMessage.textContent =
+          existingQrCode
+            ? "✓ Existing QR code updated successfully."
+            : "✓ New QR code created successfully.";
+      }
 
       qrCodeForm.reset();
 
@@ -2561,13 +2591,13 @@ if (qrCodeForm) {
         "qr-code-status"
       ).value = "active";
 
-
       await loadQrCodes();
 
     }
   );
 
 }
+
 
 
 /* CANCEL QR CODE FORM */
