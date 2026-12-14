@@ -2474,22 +2474,16 @@ if (qrCodeForm) {
         qrCodeDestination.value;
 
       const qrFormat =
-        document.getElementById(
-          "qr-code-format"
-        ).value;
+        document.getElementById("qr-code-format").value;
 
       const status =
-        document.getElementById(
-          "qr-code-status"
-        ).value;
+        document.getElementById("qr-code-status").value;
 
       if (!destinationId) {
-
         if (qrCodeMessage) {
           qrCodeMessage.textContent =
             "Please select a QR destination.";
         }
-
         return;
       }
 
@@ -2508,18 +2502,11 @@ if (qrCodeForm) {
         .maybeSingle();
 
       if (lookupError) {
-
-        console.error(
-          "QR code lookup failed:",
-          lookupError
-        );
-
         if (qrCodeMessage) {
           qrCodeMessage.textContent =
-            "Unable to check existing QR code: " +
+            "Unable to check QR code: " +
             lookupError.message;
         }
-
         return;
       }
 
@@ -2550,46 +2537,50 @@ if (qrCodeForm) {
 
       if (qrCodeMessage) {
         qrCodeMessage.textContent =
-          existingQrCode
-            ? "Updating existing QR code..."
-            : "Creating new QR code...";
+          "Saving QR code...";
       }
 
-      const { error: saveError } =
-        await saveQrCodeQuery;
+      const {
+        data: savedQrCode,
+        error: saveError
+      } = await saveQrCodeQuery
+        .select("id, qr_format, status")
+        .maybeSingle();
 
       if (saveError) {
-
-        console.error(
-          "QR code save failed:",
-          saveError
-        );
+        console.error("QR code save failed:", saveError);
 
         if (qrCodeMessage) {
           qrCodeMessage.textContent =
             "Unable to save QR code: " +
             saveError.message;
         }
-
         return;
       }
+
+      if (!savedQrCode) {
+        if (qrCodeMessage) {
+          qrCodeMessage.textContent =
+            "No QR code record was returned. " +
+            "The database update could not be confirmed.";
+        }
+        return;
+      }
+
+      document.getElementById(
+        "qr-code-format"
+      ).value = savedQrCode.qr_format;
+
+      document.getElementById(
+        "qr-code-status"
+      ).value = savedQrCode.status;
 
       if (qrCodeMessage) {
         qrCodeMessage.textContent =
           existingQrCode
-            ? "✓ Existing QR code updated successfully."
-            : "✓ New QR code created successfully.";
+            ? "✓ Existing QR code updated and verified."
+            : "✓ New QR code created and verified.";
       }
-
-      qrCodeForm.reset();
-
-      document.getElementById(
-        "qr-code-format"
-      ).value = "png";
-
-      document.getElementById(
-        "qr-code-status"
-      ).value = "active";
 
       await loadQrCodes();
 
@@ -2597,6 +2588,8 @@ if (qrCodeForm) {
   );
 
 }
+
+
 
 
 
