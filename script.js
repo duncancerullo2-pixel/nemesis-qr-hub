@@ -2311,7 +2311,7 @@ async function loadQrCodes() {
       "created_at",
       { ascending: false }
     );
-
+console.log("Selected QR destination:", qrCodeDestination.value);
   if (error) {
 
     console.error(
