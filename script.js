@@ -2312,6 +2312,7 @@ async function loadQrCodes() {
       { ascending: false }
     );
 console.log("Selected QR destination:", qrCodeDestination.value);
+console.log("QR codes returned:", qrCodes);
   if (error) {
 
     console.error(
