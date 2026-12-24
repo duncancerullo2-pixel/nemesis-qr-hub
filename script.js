@@ -2330,7 +2330,14 @@ qrCodeList.appendChild(errorMessage);
 
     return;
   }
-
+  alert(
+    "Selected destination: " + qrCodeDestination.value +
+    "\nRecords returned: " + qrCodes.length +
+    "\nStatuses: " +
+    qrCodes.map(function(qrCode) {
+      return qrCode.status;
+    }).join(", ")
+  );
   if (
     !qrCodes ||
     qrCodes.length === 0
