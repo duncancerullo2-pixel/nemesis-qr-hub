@@ -2332,9 +2332,9 @@ qrCodeList.appendChild(errorMessage);
   }
   alert(
     "Selected destination: " + qrCodeDestination.value +
-    "\nRecords returned: " + qrCodes.length +
+    "\nRecords returned: " +(qrCodes || []).length  +
     "\nStatuses: " +
-    qrCodes.map(function(qrCode) {
+    (qrCodes || []).map(function(qrCode) {
       return qrCode.status;
     }).join(", ")
   );
