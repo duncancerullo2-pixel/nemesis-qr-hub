@@ -2429,6 +2429,7 @@ if (generateQrButton) {
 }
 
 
+
 /* SHOW QR CODE FORM */
 
 if (
@@ -2438,25 +2439,46 @@ if (
 
   qrCodeDestination.addEventListener(
     "change",
-    function() {
+    async function() {
 
       if (qrCodeDestination.value) {
 
-        qrCodeFormContainer.hidden =
-          false;
+        qrCodeFormContainer.hidden = false;
 
-        loadQrCodes();
+        await loadQrCodes();
+
+        const {
+          data: existingQrCode,
+          error: qrStatusError
+        } = await supabase
+          .from("qr_codes")
+          .select("qr_format, status")
+          .eq("destination_id", qrCodeDestination.value)
+          .maybeSingle();
+
+        if (qrStatusError) {
+          console.error(
+            "QR status loading failed:",
+            qrStatusError
+          );
+          return;
+        }
+
+        if (existingQrCode) {
+          document.getElementById("qr-code-format").value =
+            existingQrCode.qr_format;
+
+          document.getElementById("qr-code-status").value =
+            existingQrCode.status;
+        }
 
       } else {
 
-        qrCodeFormContainer.hidden =
-          true;
+        qrCodeFormContainer.hidden = true;
 
         if (qrCodeList) {
-
           qrCodeList.innerHTML =
             "<p>Select a QR destination to manage QR codes.</p>";
-
         }
 
       }
@@ -2465,6 +2487,7 @@ if (
   );
 
 }
+
 
 
 
