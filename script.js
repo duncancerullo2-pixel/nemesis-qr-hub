@@ -1952,7 +1952,8 @@ if (
   cancelDestinationButton.addEventListener(
     "click",
     function() {
-
+editingDestinationId = null;
+destinationForm.reset();
       destinationFormContainer.hidden =
         true;
 
