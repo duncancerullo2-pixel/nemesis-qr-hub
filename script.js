@@ -2311,8 +2311,7 @@ async function loadQrCodes() {
       "created_at",
       { ascending: false }
     );
-console.log("Selected QR destination:", qrCodeDestination.value);
-console.log("QR codes returned:", qrCodes);
+
   if (error) {
 
     console.error(
@@ -2330,14 +2329,7 @@ qrCodeList.appendChild(errorMessage);
 
     return;
   }
-  alert(
-    "Selected destination: " + qrCodeDestination.value +
-    "\nRecords returned: " +(qrCodes || []).length  +
-    "\nStatuses: " +
-    (qrCodes || []).map(function(qrCode) {
-      return qrCode.status;
-    }).join(", ")
-  );
+  
   if (
     !qrCodes ||
     qrCodes.length === 0
