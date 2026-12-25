@@ -2679,6 +2679,6 @@ if (document.readyState === "loading") {
   startNemesisQR();
 
   }
-}
+
 
 
